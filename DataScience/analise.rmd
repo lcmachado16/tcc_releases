@@ -1,0 +1,996 @@
+---
+title: "Resultados e Plano de Análises do Carving"
+output:
+  html_document:
+    toc: true
+    toc_float: true
+    theme: flatly
+  pdf_document:
+    toc: true
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(
+  echo = TRUE,
+  warning = FALSE,
+  message = FALSE,
+  fig.width = 8,
+  fig.height = 4.8
+)
+```
+
+# Roteiro de Prioridades para o Texto (TCC)
+
+Antes dos códigos, fica registrado o recorte principal para a escrita da monografia:
+
+1.  **Resultado por tipo de arquivo (L0)**: explica o baseline sem fragmentação e separa limitações de configuração (formatos não habilitados) de falhas reais de detecção.
+2.  **F1 por nível de fragmentação (L0 a L5)**: gráfico central do trabalho, demonstrando a resiliência de cada ferramenta à degradação estrutural dos arquivos.
+3.  **Tempo de execução / Custo × Qualidade**: argumento prático indispensável para a perícia forense (compromisso entre tempo de processamento e taxa de recuperação).
+
+# Dados Base
+
+Carrega os CSVs de comparação e métricas gerados pelo pipeline, extraindo automaticamente a extensão do arquivo (`tipo`) e o identificador da imagem/nível (`nivel`) a partir do nome do arquivo de comparação (preparado tanto para imagem única quanto para a série L0–L5).
+
+```{r dados-base}
+library(dplyr)
+library(ggplot2)
+library(tidyr)
+library(tools)
+
+```
+
+```{r}
+
+cores <- c(
+  "azul"     = "#2b8cbe",
+  "vermelho" = "#e34a33",
+  "verde"    = "#1b9e77",
+  "amarelo"  = "#e6ab02",
+  "roxo"     = "#7570b3",
+  "cinza"    = "#636363"
+  
+)
+
+#
+```
+
+```{r}
+library(tidyverse)
+
+## Paleta de cores
+cores <- c(
+  "azul"     = "#2b8cbe",
+  "vermelho" = "#e34a33",
+  "verde"    = "#1b9e77",
+  "amarelo"  = "#e6ab02",
+  "roxo"     = "#7570b3",
+  "cinza"    = "#636363"
+)
+
+## Tema padrão
+my_theme <- function(base_size = 12) {
+  theme_classic(base_size = base_size) +
+    theme(
+      plot.title = element_text(face = "bold", margin = margin(b = 6)),
+      plot.subtitle = element_text(color = "grey30", margin = margin(b = 10)),
+      axis.title = element_text(face = "bold"),
+      axis.text = element_text(color = "grey20"),
+      panel.grid.major.y = element_line(color = "grey90", linewidth = 0.4),
+      legend.position = "top",
+      legend.title = element_text(face = "bold"),
+      strip.background = element_rect(fill = "grey95", color = "grey70"),
+      strip.text = element_text(face = "bold")
+    )
+}
+
+# Aplica automaticamente em todos os gráficos (ainda permite sobrescrever com + my_theme(10))
+theme_set(my_theme())
+```
+
+```{r}
+
+# Arquivos 
+
+path_raiz = "../out"
+saida =  "../out"
+
+arquivos_comp <- list.files(file.path(saida, "comparisons"), "[.]csv$", full.names = TRUE)
+
+print(arquivos_comp)
+```
+
+ler um arquivo de comparacao
+
+```{r}
+
+df <- read.csv(arquivos_comp[1])
+
+head(df)
+```
+
+```{r}
+dim(df)         
+head(df, 6)
+
+```
+
+### Comparações
+
+Comparações - **Colunas**
+
+```{r}
+cat("[colunas comparacoes]\n", paste(names(comparacoes), collapse = "\n"), "\n")
+```
+
+```{r}
+
+scalpel <- comparacoes |>
+  filter(tolower(tool) == "scalpel")
+
+# Opção 2: Criando explicitamente a coluna 'filetype' a partir de 'arquivo'
+scalpel <- comparacoes |>
+  filter(tolower(tool) == "scalpel") |>
+  mutate(filetype = tools::file_ext(arquivo))
+
+head(scalpel,2)
+```
+
+```{r}
+
+scalpel |>
+  count(tipo, resultado) |>
+  ggplot(aes(x = resultado, y = n, fill = resultado)) +
+  geom_col(show.legend = FALSE) +
+  geom_text(aes(label = n), vjust = -0.3, size = 3) +
+  facet_wrap(~ tipo, scales = "free_y") +
+  scale_y_continuous(expand = expansion(mult = c(0, 0.15))) +
+  theme_bw(base_size = 11) +
+  theme(axis.text.x = element_text(angle = 35, hjust = 1)) +
+  labs(x = NULL, y = "Quantidade de arquivos")
+```
+
+## Falso Positivo e VP por ferramenta
+
+```{r}
+comparacoes |>
+  filter(tolower(tool) == "scalpel") |>
+  mutate(
+    classe = case_when(
+      resultado %in% c("exact", "over_carved", "truncated") ~ "VP",
+      resultado == "FP" ~ "FP"
+    )
+  ) |>
+  filter(!is.na(classe)) |>
+  count(tipo, classe) |>
+  complete(tipo, classe = c("VP", "FP"), fill = list(n = 0)) |>
+  mutate(classe = factor(classe, levels = c("VP", "FP"))) |>
+  ggplot(aes(x = classe, y = n, fill = classe)) +
+  geom_col(show.legend = FALSE) +
+  geom_text(aes(label = n), vjust = -0.3, size = 3.5) +
+  facet_wrap(~ tipo, scales = "free_y") +
+  scale_fill_manual(values = c("VP" = cores[["azul"]], "FP" = "#e34a33")) +
+  scale_y_continuous(expand = expansion(mult = c(0, 0.18))) +
+  theme_bw(base_size = 12) +
+  labs(
+    x = NULL,
+    y = "Quantidade de arquivos"
+  )
+```
+
+```{r}
+plot_deteccoes <- function(ferramenta) {
+  if (!exists("cores")) {
+    cores <- c("azul" = "#2b8cbe", "vermelho" = "#e34a33")
+  }
+  
+  comparacoes |>
+    filter(tolower(tool) == tolower(ferramenta)) |>
+    mutate(
+      classe = case_when(
+        resultado %in% c("exact", "over_carved", "truncated") ~ "VP",
+        resultado == "FP" ~ "FP"
+      )
+    ) |>
+    filter(!is.na(classe)) |>
+    count(tipo, classe) |>
+    complete(tipo, classe = c("VP", "FP"), fill = list(n = 0)) |>
+    mutate(classe = factor(classe, levels = c("VP", "FP"))) |>
+    ggplot(aes(x = classe, y = n, fill = classe)) +
+    geom_col(show.legend = FALSE) +
+    geom_text(aes(label = n), vjust = -0.3, size = 3.5) +
+    facet_wrap(~ tipo, scales = "free_y") +
+    scale_fill_manual(values = c(
+      "VP" = cores[["azul"]],
+      "FP" = cores[["vermelho"]]
+    )) +
+    scale_y_continuous(expand = expansion(mult = c(0, 0.18))) +
+    theme_bw(base_size = 12) +
+    theme(plot.title = element_text(face = "bold")) +
+    labs(
+      title = paste("Detecções por tipo de arquivo —", ferramenta),
+      x = NULL,
+      y = "Quantidade de arquivos"
+    )
+}
+
+# Chamada direta em cada chunk
+plot_deteccoes("Foremost")
+plot_deteccoes("Scalpel")
+plot_deteccoes("PhotoRec")
+```
+
+### Métricas
+
+```{r}
+
+base_path <- "../out"
+
+metricas_file <- file.path(base_path, "metrics.csv")
+
+metricas <- read.csv(metricas_file)
+```
+
+**Metricas** - Colunas
+
+```{r}
+names(metricas)
+```
+
+#### True Positives por ferramenta
+
+```{r}
+if (!exists("cores")) {
+  cores <- c(
+    "azul"     = "#2b8cbe",
+    "verde"    = "#1b9e77",
+    "amarelo"  = "#e6ab02",
+    "vermelho" = "#e34a33"
+  )
+}
+
+metricas |>
+  mutate(tool = recode(tolower(tool),
+                       "foremost" = "Foremost",
+                       "photorec" = "PhotoRec",
+                       "scalpel"  = "Scalpel",
+                       .default = tool
+  )) |>
+  group_by(tool) |>
+  summarise(total_vp = sum(true_positives, na.rm = TRUE), .groups = "drop") |>
+  ggplot(aes(x = reorder(tool, -total_vp), y = total_vp, fill = tool)) +
+  geom_col(width = 0.6, show.legend = FALSE) +
+  geom_text(
+    aes(label = total_vp),
+    vjust = -0.4,
+    fontface = "bold",
+    size = 3.8
+  ) +
+  scale_fill_manual(values = c(
+    "Foremost" = cores[["azul"]],
+    "PhotoRec" = cores[["verde"]],
+    "Scalpel"  = cores[["amarelo"]]
+  )) +
+  scale_y_continuous(expand = expansion(mult = c(0, 0.15))) +
+  theme_classic(base_size = 12) +
+  theme(
+    plot.title = element_text(face = "bold"),
+    axis.title.y = element_text(face = "bold")
+  ) +
+  labs(
+    title = "Verdadeiros Positivos (VP) por ferramenta",
+    subtitle = "Total acumulado de arquivos recuperados",
+    x = NULL,
+    y = "Verdadeiros Positivos (VP)"
+  )
+```
+
+```{r}
+metricas |>
+  ggplot(aes(x = tool, y = true_positives, fill = tool)) +
+  geom_col() +
+  labs(
+    title = "True Positives por ferramenta",
+    x = "Ferramenta",
+    y = "True Positives"
+  ) +
+  theme_minimal() +
+  theme(legend.position = "none")
+```
+
+```{r}
+if (!exists("cores")) {
+  cores <- c(
+    "azul"     = "#2b8cbe",
+    "verde"    = "#1b9e77",
+    "amarelo"  = "#e6ab02",
+    "vermelho" = "#e34a33"
+  )
+}
+
+metricas |>
+  mutate(tool = recode(tolower(tool),
+                       "foremost" = "Foremost",
+                       "photorec" = "PhotoRec",
+                       "scalpel"  = "Scalpel",
+                       .default = tool
+  )) |>
+  group_by(tool) |>
+  summarise(total_fp = sum(false_positives, na.rm = TRUE), .groups = "drop") |>
+  ggplot(aes(x = reorder(tool, -total_fp), y = total_fp, fill = tool)) +
+  geom_col(width = 0.6, show.legend = FALSE) +
+  geom_text(
+    aes(label = total_fp),
+    vjust = -0.4,
+    fontface = "bold",
+    size = 3.8
+  ) +
+  scale_fill_manual(values = c(
+    "Foremost" = cores[["azul"]],
+    "PhotoRec" = cores[["verde"]],
+    "Scalpel"  = cores[["amarelo"]]
+  )) +
+  scale_y_continuous(expand = expansion(mult = c(0, 0.15))) +
+  theme_classic(base_size = 12) +
+  theme(
+    plot.title = element_text(face = "bold"),
+    axis.title.y = element_text(face = "bold")
+  ) +
+  labs(
+    title = "Falsos Positivos (FP) por ferramenta",
+    subtitle = "Total acumulado de artefatos extraídos sem correspondência real",
+    x = NULL,
+    y = "Falsos Positivos (FP)"
+  )
+```
+
+### Outros
+
+```{r}
+niveis_res <- c("exact", "over_carved", "truncated", "unknown", "FP", "FN", "nao_suportado")
+
+
+
+comparacoes <- lapply(arquivos_comp, function(f) {
+  df <- read.csv(f, na.strings = "")
+  df$origem_csv <- file_path_sans_ext(basename(f))
+  if (!"image" %in% names(df)) {
+    df$image <- NA_character_
+  }
+  df
+}) |>
+  bind_rows() |>
+  mutate(
+    arquivo = coalesce(ground_truth_filename, carved_filename),
+    tipo = tolower(file_ext(arquivo)),
+    nivel = coalesce(as.character(image), origem_csv),
+    resultado_bruto = coalesce(quality, detection),
+    resultado = factor(resultado_bruto, levels = niveis_res)
+  )
+
+```
+
+# Visão Geral Atual (Diagnóstico Exploratório)
+
+## Mapa de resultado por arquivo e ferramenta
+
+```{r mapa-resultados, fig.width=8, fig.height=5.5}
+ggplot(comparacoes, aes(tool, arquivo, fill = resultado)) +
+  geom_tile(colour = "white") +
+  labs(x = NULL, y = NULL, fill = "Resultado") +
+  theme_minimal()
+```
+
+## Contagem geral por categoria de resultado
+
+```{r contagem-resultados}
+niveis_res <- c("exact", "over_carved", "truncated", "FP", "FN")
+
+comparacoes |>
+  mutate(resultado = factor(resultado, levels = niveis_res)) |>
+  count(tool, resultado) |>
+  ggplot(aes(x = resultado, y = n, fill = tool)) +
+  geom_col(position = position_dodge(preserve = "single")) +
+  geom_text(
+    aes(label = n),
+    position = position_dodge(width = 0.9),
+    vjust = -0.4,
+    size = 3.2
+  ) +
+  theme_classic() +
+  labs(
+    x = "Categoria de resultado",
+    y = "Quantidade de arquivos",
+    fill = "Ferramenta"
+  )
+
+```
+
+## Métricas agregadas (Precision, Recall, F1)
+
+```{r metricas-gerais}
+metricas |>
+  pivot_longer(c(precision, recall, f1), names_to = "metrica") |>
+  ggplot(aes(metrica, value, fill = tool)) +
+  geom_col(position = "dodge") +
+  ylim(0, 1) +
+  labs(x = NULL, y = "Valor", fill = "Ferramenta") +
+  theme_minimal()
+```
+
+## Razão de tamanho por arquivo individual
+
+```{r razao-por-arquivo, fig.width=8, fig.height=5.5}
+comparacoes |>
+  filter(detection == "TP", !is.na(carved_length)) |>
+  ggplot(aes(carved_length / ground_truth_length, arquivo, colour = tool)) +
+  geom_vline(xintercept = 1, linetype = 2, colour = "grey40") +
+  geom_point(size = 2.5, alpha = 0.85) +
+  scale_x_log10() + # se nao arquivo mt grande se sobressai
+  labs(x = "Tamanho recuperado / original (escala log)", y = NULL, colour = "Ferramenta") +
+  theme_minimal()
+```
+
+## Recuperados vs. Gabarito (Exemplo Foremost)
+
+```{r foremost-total, fig.width=6.5, fig.height=4.2}
+comparacoes |>
+  filter(tool == "Foremost") |>
+  summarise(
+    recuperados = sum(!is.na(carved_filename)),
+    gabarito = sum(!is.na(ground_truth_filename))
+  ) |>
+  pivot_longer(everything(), names_to = "total", values_to = "arquivos") |>
+  ggplot(aes(total, arquivos, fill = total)) +
+  geom_col(show.legend = FALSE) +
+  geom_text(aes(label = arquivos), vjust = -0.5) +
+  labs(title = "Foremost - Recuperados vs GT", x = NULL, y = "Arquivos") +
+  theme_minimal()
+```
+
+# Fase 1: Análises com uma imagem só (L0 — Dados já disponíveis)
+
+## 1.1 Resultado por tipo de arquivo (separando "não suportado" de "FN")
+
+- **Objetivo**: Cruzar a extensão (`png`, `jpg`, `tif`, `pcx`, `bmp`, etc.) com o desfecho por ferramenta.
+- **Nota metodológica**: `pcx` e `bmp` não são recuperados por Scalpel e Foremost porque não constam em seus arquivos de configuração padrão (`.conf`), não por falha algorítmica. Separar `nao_suportado` de `FN` evita penalizar injustamente a capacidade de detecção da ferramenta.
+
+```{r resultado-por-tipo, fig.width=9, fig.height=5}
+# Mapeamento explícito de formatos não habilitados nas configurações padrão
+nao_suportados <- tribble(
+  ~tool,      ~tipo,
+  "Scalpel",  "pcx",
+  "Scalpel",  "bmp",
+  "Foremost", "pcx",
+  "Foremost", "bmp"
+) |> mutate(fora_config = TRUE)
+
+comparacoes_tipo <- comparacoes |>
+  filter(!is.na(tipo), detection != "FP") |>
+  left_join(nao_suportados, by = c("tool", "tipo")) |>
+  mutate(
+    resultado_ajustado = if_else(
+      resultado_bruto == "FN" & !is.na(fora_config),
+      "nao_suportado",
+      as.character(resultado_bruto)
+    ),
+    resultado_ajustado = factor(resultado_ajustado, levels = niveis_res)
+  )
+
+ggplot(comparacoes_tipo, aes(tipo, fill = resultado_ajustado)) +
+  geom_bar(position = "stack") +
+  facet_wrap(~ tool) +
+  labs(
+    x = "Tipo de arquivo (extensão)",
+    y = "Quantidade de arquivos",
+    fill = "Desfecho"
+  ) +
+  theme_minimal() +
+  theme(axis.text.x = element_text(angle = 45, hjust = 1))
+```
+
+## 1.2 Quem erra o fim do arquivo (Razão de tamanho por tipo)
+
+- **Objetivo**: Evidenciar problemas de delimitação de rodapé (*footer carving*).
+- **Nota metodológica**: O *over-carving* em `tif` decorre da ausência de marcador de fim único na estrutura TIFF; já o truncamento de `jpg` e `gif` no Scalpel ocorre quando marcadores de fim (ex.: `\xff\xd9` no JPEG) aparecem prematuramente dentro de miniaturas (*thumbnails*) embutidas.
+
+```{r erro-fim-por-tipo}
+comparacoes |>
+  filter(detection == "TP", !is.na(carved_length), !is.na(tipo)) |>
+  mutate(razao = carved_length / ground_truth_length) |>
+  ggplot(aes(tipo, razao, colour = tool)) +
+  geom_hline(yintercept = 1, linetype = 2, colour = "grey40") +
+  geom_jitter(width = 0.15, height = 0, size = 2.5, alpha = 0.85) +
+  scale_y_log10() +
+  labs(
+    x = "Tipo de arquivo",
+    y = "Razão carved_length / ground_truth_length (log)",
+    colour = "Ferramenta"
+  ) +
+  theme_minimal()
+```
+
+## 1.3 Concordância entre ferramentas (Tabela cruzada e interseção)
+
+- **Objetivo**: Quantificar quantos arquivos do gabarito são encontrados pelas três ferramentas simultaneamente, por pares ou exclusivamente por uma única ferramenta.
+
+```{r concordancia-ferramentas}
+# Tabela arquivo x ferramenta (✓ = TP recuperado, ✗ = FN)
+tabela_concordancia <- comparacoes |>
+  filter(!is.na(ground_truth_filename)) |>
+  mutate(achou = if_else(detection == "TP", "✓", "✗")) |>
+  select(arquivo = ground_truth_filename, tipo, tool, achou) |>
+  pivot_wider(names_from = tool, values_from = achou, values_fill = "✗")
+
+knitr::kable(tabela_concordancia, caption = "Recuperação por arquivo e ferramenta")
+
+# Resumo quantitativo de interseção (quantas ferramentas acharam cada arquivo)
+resumo_intersecao <- comparacoes |>
+  filter(!is.na(ground_truth_filename)) |>
+  group_by(ground_truth_filename) |>
+  summarise(
+    qtd_ferramentas = sum(detection == "TP"),
+    ferramentas = paste(sort(tool[detection == "TP"]), collapse = " + "),
+    .groups = "drop"
+  ) |>
+  count(qtd_ferramentas, ferramentas, name = "arquivos") |>
+  arrange(desc(qtd_ferramentas), desc(arquivos))
+
+knitr::kable(resumo_intersecao, caption = "Resumo de concordância entre ferramentas")
+```
+
+# Fase 2: Série de Fragmentação (L0 a L5)
+
+**Pré-requisito**: Executar o pipeline para todas as imagens `L0` a `L5` e garantir uma coluna `nivel` (ou prefixo `L0`..`L5` no nome do CSV/campo `image` em `metrics.csv`). Alterar `eval=TRUE` nos chunks abaixo quando os dados estiverem prontos.
+
+## 2.1 Degradação por nível de fragmentação (Gráfico Central do TCC)
+
+- **Objetivo**: Mostrar a queda de desempenho (`F1` ou contagem de `TP`) conforme aumenta a fragmentação (`L0` -\> `L5`), comparando a resiliência entre ferramentas.
+
+```{r degradacao-f1-niveis, eval=FALSE}
+metricas |>
+  mutate(
+    dataset = basename(image_filename),
+    nivel = stringr::str_extract(dataset, "^L[0-5]"),
+    nivel = factor(nivel, levels = paste0("L", 0:5))
+  ) |>
+  filter(!is.na(nivel)) |>
+  ggplot(aes(nivel, f1, colour = tool, group = tool)) +
+  geom_line(linewidth = 1) +
+  geom_point(size = 3) +
+  scale_y_continuous(
+    limits = c(0, 1),
+    breaks = seq(0, 1, 0.2)
+  ) +
+  labs(
+    title = "Degradação do F1-Score por nível de fragmentação",
+    x = "Nível de fragmentação",
+    y = "F1-Score",
+    colour = "Ferramenta"
+  ) +
+  theme_minimal()
+```
+
+## 2.2 Mudança na qualidade de recuperação por nível
+
+- **Objetivo**: Verificar a migração de `exact` para `truncated` (especialmente entre `L0` e `L5`, quando arquivos passam a ser divididos em múltiplos fragmentos não contíguos).
+
+```{r qualidade-por-nivel, eval=TRUE, fig.width=9, fig.height=5}
+
+
+comparacoes |>
+  mutate(
+    dataset = basename(image_filename),
+    nivel = stringr::str_extract(dataset, "^L[0-5]"),
+    nivel = factor(nivel, levels = paste0("L", 0:5))
+  ) |>
+  filter(
+    detection == "TP",
+    !is.na(nivel),
+    quality %in% c("exact", "over_carved", "truncated")
+  ) |>
+  ggplot(aes(nivel, fill = quality)) +
+  geom_bar(position = "fill") +
+  facet_wrap(~ tool) +
+  scale_fill_manual(
+    values = c(
+      exact = "#1B4965",
+      over_carved = "#5FA8D3",
+      truncated = "#6286CB"
+    ),
+    labels = c("Exatos", "Excessivos", "Truncados")
+  ) +
+  scale_y_continuous(labels = scales::label_percent()) +
+  labs(
+    title = "Qualidade da recuperação por nível de fragmentação",
+    x = "Nível de fragmentação",
+    y = "Proporção dos verdadeiros positivos",
+    fill = "Qualidade"
+  ) +
+  theme_minimal() +
+  theme(
+    strip.text = element_text(face = "bold"),
+    panel.spacing.y = grid::unit(1, "lines")
+  )
+```
+
+## 2.3 Evolução de Falsos Positivos (FP) por nível
+
+- **Objetivo**: Identificar onde surgem falsos positivos (especialmente em cenários fragmentados e aninhados como `L4`) e onde Scalpel/Foremost divergem do PhotoRec.
+
+```{r falsos-positivos-nivel}
+comparacoes |>
+  mutate(
+    dataset = basename(image_filename),
+    nivel = case_when(
+      stringr::str_detect(dataset, "^L[0-5]") ~
+        stringr::str_extract(dataset, "^L[0-5]"),
+      stringr::str_detect(dataset, "^11-carve-fat") ~ "FAT",
+      TRUE ~ "Outro"
+    ),
+    nivel = factor(
+      nivel,
+      levels = c(paste0("L", 0:5), "FAT", "Outro")
+    )
+  ) |>
+  group_by(nivel, tool) |>
+  summarise(
+    fps = sum(detection == "FP", na.rm = TRUE),
+    .groups = "drop"
+  ) |>
+  ggplot(aes(nivel, fps, colour = tool, group = tool)) +
+  geom_line(linewidth = 1) +
+  geom_point(size = 3) +
+  labs(
+    title = "Evolução de falsos positivos por nível",
+    x = "Nível de fragmentação / cenário",
+    y = "Falsos positivos (FP)",
+    colour = "Ferramenta"
+  ) +
+  theme_minimal()
+```
+
+# Fase 3: Validação por Hash e Conteúdo (Evolução do Pipeline)
+
+**Pré-requisito**: Adicionar ao CSV de comparações a verificação criptográfica (`hash_match`: booleano comparando SHA-256 do arquivo extraído vs. gabarito) e/ou validação de decodificação.
+
+## 3.1 `exact` confirmado por hash vs. apenas mesmo tamanho
+
+- **Objetivo**: Medir quanto a heurística baseada apenas em posição/tamanho (`carved_length == ground_truth_length`) superestimava recuperações íntegras em cenários fragmentados (onde o tamanho bate, mas o segundo fragmento contém lixo ou dados de outro arquivo).
+
+```{r}
+## ============================
+## Comparacoes
+## ============================
+names(comparacoes)
+
+df <- comparacoes
+df |>
+  select(carved_filename, carved_md5, ground_truth_md5) |>
+  head(3)
+
+
+
+
+```
+
+***Comparacoes** Vazias*
+
+```{r}
+comparacoes |> 
+  filter(is.na(carved_filename))
+```
+
+```{r exact-tamanho-vs-hash, eval=FALSE, fig.width=9, fig.height=5}
+comparacoes |>
+  filter(quality == "exact") |>
+  mutate(
+    confirmacao = if_else(hash_match, "Exact real (SHA-256)", "Apenas mesmo tamanho (corrompido)")
+  ) |>
+  ggplot(aes(nivel, fill = confirmacao)) +
+  geom_bar(position = "stack") +
+  facet_wrap(~ tool) +
+  labs(
+    x = "Nível",
+    y = "Arquivos classificados como exact por tamanho",
+    fill = "Validação de conteúdo"
+  ) +
+  theme_minimal()
+```
+
+## 3.2 Métricas ponderadas em bytes válidos
+
+- **Objetivo**: Evitar que um ícone de 2 KB tenha o mesmo peso analítico que um vídeo/imagem de 20 MB, calculando Precision, Recall e F1 baseados em bytes íntegros recuperados.
+
+```{r metricas-bytes, eval=FALSE}
+metricas_bytes <- comparacoes |>
+  group_by(nivel, tool) |>
+  summarise(
+    bytes_gabarito = sum(ground_truth_length, na.rm = TRUE),
+    bytes_extraidos = sum(carved_length, na.rm = TRUE),
+    bytes_validos = sum(if_else(hash_match, ground_truth_length, 0L), na.rm = TRUE),
+    precision_bytes = bytes_validos / bytes_extraidos,
+    recall_bytes = bytes_validos / bytes_gabarito,
+    f1_bytes = 2 * precision_bytes * recall_bytes / (precision_bytes + recall_bytes),
+    .groups = "drop"
+  )
+
+knitr::kable(metricas_bytes, digits = 4, caption = "Métricas ponderadas por bytes íntegros")
+```
+
+# Fase 4: Extensões de Baixo Custo no Pipeline
+
+## 4.1 Tempo de execução (`duration`) e fronteira Custo × Qualidade
+
+- **Implementação no pipeline**:
+  - **Scalpel / Foremost**: extrair timestamps de início e fim registrados no cabeçalho/rodapé do arquivo `audit.txt` de cada execução.
+  - **PhotoRec**: extrair `start_time` e timestamp de encerramento no `report.xml` (DFXML) ou cronometrar o subprocesso diretamente no script orquestrador.
+  - Salvar a coluna `duration_sec` em `metrics.csv`.
+
+```{r custo-vs-qualidade, eval=FALSE}
+ggplot(metricas, aes(duration_sec, f1, colour = tool, label = nivel)) +
+  geom_point(size = 3) +
+  geom_text(vjust = -0.8, size = 3, show.legend = FALSE) +
+  ylim(0, 1) +
+  labs(
+    x = "Tempo de execução (segundos)",
+    y = "F1-Score",
+    colour = "Ferramenta"
+  ) +
+  theme_minimal()
+```
+
+## 4.2 Razão de volume total extraído vs. gabarito (Indicador rápido de over-carving)
+
+- **Objetivo**: Medir o "inchaço" gerado pela ferramenta mesmo antes de implementar validação por hash (já executável com os dados atuais).
+
+```{r volume-total-vs-gabarito}
+comparacoes |>
+  mutate(
+    dataset = basename(image_filename),
+    nivel = case_when(
+      stringr::str_detect(dataset, "^L[0-5]") ~
+        stringr::str_extract(dataset, "^L[0-5]"),
+      stringr::str_detect(dataset, "^11-carve-fat") ~ "FAT",
+      TRUE ~ "Outro"
+    )
+  ) |>
+  group_by(nivel, tool) |>
+  summarise(
+    bytes_gabarito = sum(ground_truth_length, na.rm = TRUE),
+    bytes_extraidos = sum(carved_length, na.rm = TRUE),
+    razao_volume = if_else(
+      bytes_gabarito > 0,
+      bytes_extraidos / bytes_gabarito,
+      NA_real_
+    ),
+    .groups = "drop"
+  ) |>
+  ggplot(aes(tool, razao_volume, fill = tool)) +
+  geom_hline(
+    yintercept = 1,
+    linetype = 2,
+    colour = "grey40"
+  ) +
+  geom_col(show.legend = FALSE, width = 0.7) +
+  geom_text(
+    aes(label = sprintf("%.2fx", razao_volume)),
+    vjust = -0.5,
+    size = 3.2
+  ) +
+  facet_wrap(~ nivel, scales = "free_y") +
+  labs(
+    title = "Volume extraído em relação ao ground truth",
+    x = "Ferramenta",
+    y = "Bytes extraídos / Bytes do gabarito"
+  ) +
+  theme_minimal()
+```
+
+```{r roc}
+roc_ferramentas <- comparacoes |>
+  group_by(tool) |>
+  summarise(
+    TP = sum(detection == "TP", na.rm = TRUE),
+    FN = sum(detection == "FN", na.rm = TRUE),
+    FP = sum(detection == "FP", na.rm = TRUE),
+    TPR = if_else((TP + FN) > 0, TP / (TP + FN), 0),
+    .groups = "drop"
+  )
+
+  theme_minimal()
+```
+
+```{r roc_2}
+
+
+
+# Filtrando FPs se eles estiverem dominando muito (opcional)
+# comparacoes <- comparacoes |> filter(resultado != "FP")
+
+
+ggplot(comparacoes, aes(x = tool, y = arquivo, colour = resultado)) +
+  geom_point(size = 2) + # Bolinhas em vez de quadrados preenchidos
+  labs(
+    x = NULL, 
+    y = NULL, # Remove o título do eixo Y
+    colour = "Resultado",
+    title = "Distribuição de erros por ferramenta"
+  ) +
+  theme_minimal(base_size = 12) +
+  theme(
+    axis.text.y = element_blank(), # <--- REMOVE OS NOMES DOS ARQUIVOS
+    axis.ticks.y = element_blank(),
+    panel.grid.major.y = element_blank() # Remove as linhas de grade horizontais
+  )
+
+ggplot(comparacoes, aes(x = tool, fill = resultado)) +
+  geom_bar(position = "fill", colour = "white", width = 0.6) +
+  scale_y_continuous(labels = scales::percent) +
+  labs(
+    x = NULL, 
+    y = "Proporção de resultados", 
+    fill = "Resultado",
+    title = "Proporção de resultados por ferramenta"
+  ) +
+  theme_minimal(base_size = 14)
+```
+
+```{r}
+TOOL_NAME <- "scalpel"
+
+
+comparacoes |>
+  filter(tolower(tool) == TOOL_NAME) |>
+  group_by(image_filename) |>
+  summarise(
+    bytes_gabarito = sum(ground_truth_length, na.rm = TRUE),
+    bytes_extraidos = sum(carved_length, na.rm = TRUE),
+    razao_volume = bytes_extraidos / bytes_gabarito,
+    .groups = "drop"
+  ) |>
+  mutate(
+    dataset = basename(image_filename)
+  ) |>
+  ggplot(aes(x = dataset, y = razao_volume)) +
+  geom_hline(
+    yintercept = 1,
+    linetype = "dashed",
+    colour = "grey40"
+  ) +
+  geom_col(fill = "#1B4965", width = 0.7) +
+  geom_text(
+    aes(label = sprintf("%.2fx", razao_volume)),
+    vjust = -0.5
+  ) +
+  labs(
+    title = paste("Razão de volume extraído vs. gabarito -", TOOL_NAME),
+    x = "Dataset",
+    y = "Volume extraído / Volume do gabarito"
+  ) +
+  theme_minimal() +
+  theme(
+    axis.text.x = element_text(angle = 45, hjust = 1)
+  )
+```
+
+# Estilizacao
+
+```{r}
+# ── 1. DEFINIÇÃO DOS ESTILOS (Fica fora do gráfico) ──
+
+# Configuração das cores e legenda
+meu_estilo_cores <- scale_fill_manual(
+  values = c(
+    "exact"       = "#1B4965",
+    "over_carved" = "#5FA8D3",
+    "truncated"   = "#6286CB"
+  ),
+  labels = c("Exato", "Sobre-cortado", "Truncado")
+)
+
+# Configuração do eixo Y (porcentagem e sem espaços)
+meu_estilo_eixo_y <- scale_y_continuous(
+  labels = scales::percent, 
+  expand = c(0, 0)
+)
+
+# Configuração do tema limpo
+meu_tema <- theme_minimal(base_size = 12) +
+  theme(
+    legend.position = "bottom",
+    panel.grid.major.x = element_blank(),
+    panel.grid.minor = element_blank(),
+    strip.text = element_text(face = "bold", size = 12),
+    plot.title = element_text(face = "bold", hjust = 0.5),
+    axis.text.x = element_blank(), # Remove o "NA" visualmente
+    axis.ticks.x = element_blank()
+  )
+
+# Configuração do texto (porcentagens)
+meu_texto_barras <- geom_text(
+  aes(label = scales::percent(after_stat(count) / tapply(after_stat(count), after_stat(x), sum)[after_stat(x)], accuracy = 1)),
+  stat = "count",
+  position = position_fill(vjust = 0.5),
+  color = "white",
+  fontface = "bold",
+  size = 3.5
+)
+
+```
+
+```{r}
+# ── 2. CONSTRUÇÃO DO GRÁFICO (Fica super limpo) ──
+
+comparacoes |>
+  filter(detection == "TP") |>
+  ggplot(aes(x = tool, fill = resultado)) + 
+  geom_bar(position = "fill", color = "white", linewidth = 0.5) +
+  facet_wrap(~ tool) +
+  meu_texto_barras +    # <--- Chama o texto aqui
+  meu_estilo_cores +    # <--- Chama as cores aqui
+  meu_estilo_eixo_y +   # <--- Chama o eixo Y aqui
+  meu_tema +            # <--- Chama o tema aqui
+  labs(
+    x = NULL, 
+    y = "Proporção dos TPs",
+    fill = "Qualidade",
+    title = "Qualidade dos TPs por Nível de Fragmentação"
+  )
+```
+
+```{r}
+
+## ============================================
+## Sem estilizacao
+## ============================================
+
+comparacoes |>
+  filter(detection == "TP") |>
+  # Usamos a coluna tool no eixo X apenas para gerar as barras
+  ggplot(aes(x = tool, fill = resultado)) + 
+  geom_bar(position = "fill", color = "white", linewidth = 0.5) +
+  
+  # Porcentagens
+  geom_text(
+    aes(label = scales::percent(after_stat(count) / tapply(after_stat(count), after_stat(x), sum)[after_stat(x)], accuracy = 1)),
+    stat = "count",
+    position = position_fill(vjust = 0.5),
+    color = "white",
+    fontface = "bold",
+    size = 3.5
+  ) +
+  
+  facet_wrap(~ tool) +
+  
+  scale_fill_manual(
+    values = c(
+      "exact"       = "#1B4965",
+      "over_carved" = "#5FA8D3",
+      "truncated"   = "#6286CB"
+    ),
+    labels = c("Exato", "Sobre-cortado", "Truncado")
+  ) +
+  
+  scale_y_continuous(labels = scales::percent, expand = c(0, 0)) +
+  
+  labs(
+    x = NULL, # Remove o título do eixo X
+    y = "Proporção dos TPs",
+    fill = "Qualidade",
+    title = "Qualidade dos TPs por Nível de Fragmentação"
+  ) +
+  
+  theme_minimal(base_size = 12) +
+  theme(
+    legend.position = "bottom",
+    panel.grid.major.x = element_blank(),
+    panel.grid.minor = element_blank(),
+    strip.text = element_text(face = "bold", size = 12),
+    plot.title = element_text(face = "bold", hjust = 0.5),
+    
+    # remover NA
+    axis.text.x = element_blank(), # Esconde os textos do eixo X
+    axis.ticks.x = element_blank() # Esconde os risquinhos do eixo X (se houver)
+  )
+
+```

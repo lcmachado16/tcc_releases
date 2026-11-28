@@ -1,0 +1,11 @@
+CHANGELOG
+
+versao 0.0.0.1 - 28/nov/26 - Lucas C. Machado
+- primeira versao
+- relatorios de avaliacao do foremost, scalpel e photorec contra o
+  ground truth de cada dataset
+- leitura da pasta `experimento' (GroundTruths/ e outputs/)
+- makefile com `make', `make tag', `make release' e `make dotnet'
+- README com as presuncoes sobre a estrutura de dados
+
+===============================================

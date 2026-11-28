@@ -1,0 +1,27 @@
+
+exemplos/
+**/obj/
+**/bin/
+
+out/
+
+*.jpg
+*.tif
+*.gif
+*.pcx
+*.bmp
+*.png
+
+experimento/
+
+DataScience/*
+!DataScience/README.md
+!DataScience/analise.rmd
+!DataScience/readme.md
+
+# foobar stuff
+*foobar*
+.Rproj.user
+
+# TARBALL
+*.tar.gz
