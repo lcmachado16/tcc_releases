@@ -1,5 +1,19 @@
 CHANGELOG
 
+versao 0.0.0.4 - 07/dez/26 - Lucas C. Machado
+- experimento/run_experiment.sh: executa foremost, scalpel e photorec
+  (via nix-shell) sobre um dataset e grava as saidas em
+  outputs/<corpora>_<dataset>_outputs_<id>/{foremost,scalpel,photorec}
+- experimento/run_experiment.sh -getDataset: baixa e descompacta a
+  imagem do CFReDS
+- experimento/foremost.conf e scalpel.conf: mesmo conjunto de regras
+  para as duas ferramentas, restrito aos 14 formatos do CFReDS (Graphic)
+  e do DFTT #11
+- experimento/GroundTruths: gabaritos do CFReDS (L0 a L5, com as
+  correcoes em relacao ao layout do NIST) e do DFTT #11
+
+===============================================
+
 versao 0.0.0.3 - 07/dez/26 - Lucas C. Machado
 - analise.rmd: tabelas e figuras exportadas em resultados/tabelas e
   resultados/figuras (parametro dir_resultados), prontas para \input
