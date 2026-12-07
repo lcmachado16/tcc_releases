@@ -12,7 +12,11 @@ out/
 *.bmp
 *.png
 
-experimento/
+experimento/*
+!experimento/run_experiment.sh
+!experimento/scalpel.conf
+!experimento/foremost.conf
+!experimento/GroundTruths
 
 DataScience/*
 !DataScience/README.md
