@@ -1,5 +1,22 @@
 CHANGELOG
 
+versao 0.0.0.3 - 07/dez/26 - Lucas C. Machado
+- analise.rmd: tabelas e figuras exportadas em resultados/tabelas e
+  resultados/figuras (parametro dir_resultados), prontas para \input
+  na monografia
+- analise.rmd: parametro titulos_graficos para gerar figuras sem titulo
+- analise.rmd: saida em PDF alem de HTML; figuras ajustadas a largura
+  da pagina e lista de tabelas exportadas sem ultrapassar a margem
+- analise.rmd: nomes de exibicao padronizados (ex.: "DFTT #11") e
+  legendas escapadas conforme a versao do knitr
+- analise.rmd: coluna "Rev. sup." e nota "FN*" so aparecem quando ha
+  tipos fora da configuracao das ferramentas
+- analise.rmd: contagem de arquivos considera insercoes repetidas de um
+  mesmo arquivo (ex.: L5)
+- analise.rmd: contagens de VP, FP e FN tambem separadas em CFReDS
+  (paineis 2x3, escala comum) e demais imagens
+
+===============================================
 versao 0.0.0.2 - 07/dez/26 - Lucas C. Machado
 - corrige strict_f1: passa a ser a media harmonica de strict_precision
   e strict_recall, 2*I / (2*VP + FP + FN), onde I = VP com conteudo
