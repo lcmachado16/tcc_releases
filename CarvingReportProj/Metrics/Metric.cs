@@ -44,7 +44,7 @@ public static class MetricSets
         // diferente ou não verificado conta como erro.
         new("strict_precision", c => c.AnyVerified ? Ratio(c.IdenticalHash, c.TP + c.FP) : null),
         new("strict_recall",    c => c.AnyVerified ? Ratio(c.IdenticalHash, c.TP + c.FN) : null),
-        new("strict_f1",        c => c.AnyVerified ? Ratio(2 * c.IdenticalHash, 2 * c.IdenticalHash + (c.TP - c.IdenticalHash) + c.FP + c.FN) : null),
+        new("strict_f1",        c => c.AnyVerified ? Ratio(2 * c.IdenticalHash, 2 * c.TP + c.FP + c.FN) : null),
     ]);
 
     /// <summary>Recusa nomes repetidos: viraria coluna duplicada no CSV.</summary>

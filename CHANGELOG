@@ -1,5 +1,19 @@
 CHANGELOG
 
+versao 0.0.0.2 - 07/dez/26 - Lucas C. Machado
+- corrige strict_f1: passa a ser a media harmonica de strict_precision
+  e strict_recall, 2*I / (2*VP + FP + FN), onde I = VP com conteudo
+  identico. A formula anterior, 2*I / (I + VP + FP + FN), divergia da
+  media quando havia VP com conteudo diferente ou nao verificado
+- valores de strict_f1 ficam menores ou iguais aos anteriores;
+  resultados gerados com a 0.0.0.1 nao sao comparaveis nessa metrica
+
+===============================================
+
+versao 0.0.0.1 - 28/nov/26 - Lucas C. Machado
+- primeira versao
+...
+
 versao 0.0.0.1 - 28/nov/26 - Lucas C. Machado
 - primeira versao
 - relatorios de avaliacao do foremost, scalpel e photorec contra o
