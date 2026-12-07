@@ -1,0 +1,133 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ground_truth>
+  <image>
+    <filename>11-carve-fat.dd</filename>
+    <description>Basic Data Carving Test #1 - by Nick Mikus</description>
+    <description>Digital Forensics Tool Testing Image (#11)</description>
+    <source>http://dftt.sourceforge.net</source>
+    <source_url>https://dftt.sourceforge.net/test11/index.html</source_url>
+  </image>
+  <sector_size>512</sector_size>
+  <entries>
+    <entry>
+      <File>2003_document.doc</File>
+      <MD5>e72f388b36f9370f19696b164c308482</MD5>
+      <File_Size>19,968</File_Size>
+      <Note>A Valid DOC file</Note>
+      <Start_Sector>281</Start_Sector>
+      <End_Sector>320</End_Sector>
+    </entry>
+    <entry>
+      <File>enterprise.wav</File>
+      <MD5>7629b89adade055f6783dc1773274215</MD5>
+      <File_Size>318,895</File_Size>
+      <Note>A valid WAV file</Note>
+      <Start_Sector>16,021</Start_Sector>
+      <End_Sector>16,644</End_Sector>
+    </entry>
+    <entry>
+      <File>haxor2.jpg</File>
+      <MD5>84e1dceac2eb127fef5bfdcb0eae324b</MD5>
+      <File_Size>24,367</File_Size>
+      <Note>An invalid JPEG with only 1 header byte corrupted. This byte is located at offset 19 within the file.</Note>
+      <Start_Sector>16,645</Start_Sector>
+      <End_Sector>16,692</End_Sector>
+    </entry>
+    <entry>
+      <File>holly.xls</File>
+      <MD5>7917baf0219645afef8b381570c41211</MD5>
+      <File_Size>23,040</File_Size>
+      <Note>A valid XLS file</Note>
+      <Start_Sector>16,693</Start_Sector>
+      <End_Sector>16,738</End_Sector>
+    </entry>
+    <entry>
+      <File>lin_1.2.pdf</File>
+      <MD5>e026ec863410725ba1f5765a1874800d</MD5>
+      <File_Size>1,399,508</File_Size>
+      <Note>A linearized PDF</Note>
+      <Start_Sector>16,741</Start_Sector>
+      <End_Sector>19,475</End_Sector>
+    </entry>
+    <entry>
+      <File>nlin_14.pdf</File>
+      <MD5>5b3e806e8c9c06a475cd45bf821af709</MD5>
+      <File_Size>122,434</File_Size>
+      <Note>A non-linearized PDF</Note>
+      <Start_Sector>19,477</Start_Sector>
+      <End_Sector>19,716</End_Sector>
+    </entry>
+    <entry>
+      <File>paul.jpg</File>
+      <MD5>37a49f97ed279832cd4f7bd002c826a2</MD5>
+      <File_Size>29,885</File_Size>
+      <Note>A valid jpeg</Note>
+      <Start_Sector>19,717</Start_Sector>
+      <End_Sector>19,776</End_Sector>
+    </entry>
+    <entry>
+      <File>pumpkin.jpg</File>
+      <MD5>6c9859e5121ff54d5d6298f65f0bf3b3</MD5>
+      <File_Size>444,314</File_Size>
+      <Note>A valid EXIF jpeg</Note>
+      <Start_Sector>19,777</Start_Sector>
+      <End_Sector>20,644</End_Sector>
+    </entry>
+    <entry>
+      <File>shark.jpg</File>
+      <MD5>d83428b8742a075b57b0dc424cd297c4</MD5>
+      <File_Size>99,298</File_Size>
+      <Note>A valid JPEG</Note>
+      <Start_Sector>20,645</Start_Sector>
+      <End_Sector>20,839</End_Sector>
+    </entry>
+    <entry>
+      <File>sm1.gif</File>
+      <MD5>d25fb845e6a41395adaed8bd14db7bf2</MD5>
+      <File_Size>5,498</File_Size>
+      <Note>A valid GIF</Note>
+      <Start_Sector>20,841</Start_Sector>
+      <End_Sector>20,852</End_Sector>
+    </entry>
+    <entry>
+      <File>surf.mov</File>
+      <MD5>5328d2b066f428ea95b2793849ab97fa</MD5>
+      <File_Size>550,653</File_Size>
+      <Note>A valid MOV</Note>
+      <Start_Sector>20,853</Start_Sector>
+      <End_Sector>21,928</End_Sector>
+    </entry>
+    <entry>
+      <File>surf.wmv</File>
+      <MD5>ff085d0c4d0e0fdc8f3427db68e26266</MD5>
+      <File_Size>1,036,994</File_Size>
+      <Note>A valid WMV</Note>
+      <Start_Sector>21,929</Start_Sector>
+      <End_Sector>23,955</End_Sector>
+    </entry>
+    <entry>
+      <File>test.ppt</File>
+      <MD5>7b74c2c608d92f4bb76c1d3b6bd1decc</MD5>
+      <File_Size>11,264</File_Size>
+      <Note>A deleted PPT</Note>
+      <Start_Sector>23,957</Start_Sector>
+      <End_Sector>23,978</End_Sector>
+    </entry>
+    <entry>
+      <File>wword60t.zip</File>
+      <MD5>c0be59d49b7ee0fdc492d2df32f2c6c6</MD5>
+      <File_Size>78,899</File_Size>
+      <Note>A valid ZIP</Note>
+      <Start_Sector>23,981</Start_Sector>
+      <End_Sector>24,135</End_Sector>
+    </entry>
+    <entry>
+      <File>domopers.wmv</File>
+      <MD5>63c0c6986cf0a446cb54b0ac65a921a5</MD5>
+      <File_Size>8,037,267</File_Size>
+      <Note>A deleted wmv</Note>
+      <Start_Sector>321</Start_Sector>
+      <End_Sector>16,018</End_Sector>
+    </entry>
+  </entries>
+</ground_truth>

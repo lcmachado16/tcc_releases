@@ -1,0 +1,132 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ground_truth>
+  <image>
+    <filename>L1_Graphic.dd</filename>
+    <size>64769536</size>
+  </image>
+  <sector_size>512</sector_size>
+  <entries>
+    <entry>
+      <File>Fill</File>
+      <File_Size>5,120,000</File_Size>
+      <Start_Sector>0</Start_Sector>
+      <End_Sector>9,999</End_Sector>
+    </entry>
+    <entry>
+      <File>09260002.jpg (1)</File>
+      <File_Size>30,208</File_Size>
+      <Start_Sector>10,000</Start_Sector>
+      <End_Sector>10,058</End_Sector>
+    </entry>
+    <entry>
+      <File>09260002.jpg (2)</File>
+      <File_Size>30,508</File_Size>
+      <Start_Sector>10,059</Start_Sector>
+      <End_Sector>10,118</End_Sector>
+    </entry>
+    <entry>
+      <File>Fill</File>
+      <File_Size>5,120,000</File_Size>
+      <Start_Sector>10,119</Start_Sector>
+      <End_Sector>20,118</End_Sector>
+    </entry>
+    <entry>
+      <File>100_0018.tif (1)</File>
+      <File_Size>4,989,440</File_Size>
+      <Start_Sector>20,119</Start_Sector>
+      <End_Sector>29,863</End_Sector>
+    </entry>
+    <entry>
+      <File>100_0018.tif (2)</File>
+      <File_Size>4,989,440</File_Size>
+      <Start_Sector>29,864</Start_Sector>
+      <End_Sector>39,608</End_Sector>
+    </entry>
+    <entry>
+      <File>100_0018.tif (3)</File>
+      <File_Size>4,990,448</File_Size>
+      <Start_Sector>39,609</Start_Sector>
+      <End_Sector>49,355</End_Sector>
+    </entry>
+    <entry>
+      <File>Fill</File>
+      <File_Size>5,120,000</File_Size>
+      <Start_Sector>49,356</Start_Sector>
+      <End_Sector>59,355</End_Sector>
+    </entry>
+    <entry>
+      <File>100_0304crop.bmp (1)</File>
+      <File_Size>2,555,904</File_Size>
+      <Start_Sector>59,356</Start_Sector>
+      <End_Sector>64,347</End_Sector>
+    </entry>
+    <entry>
+      <File>100_0304crop.bmp (2)</File>
+      <File_Size>2,556,002</File_Size>
+      <Start_Sector>64,348</Start_Sector>
+      <End_Sector>69,340</End_Sector>
+    </entry>
+    <entry>
+      <File>Fill</File>
+      <File_Size>5,120,000</File_Size>
+      <Start_Sector>69,341</Start_Sector>
+      <End_Sector>79,340</End_Sector>
+    </entry>
+    <entry>
+      <File>02010025.pcx (1)</File>
+      <File_Size>268,800</File_Size>
+      <Start_Sector>79,341</Start_Sector>
+      <End_Sector>79,865</End_Sector>
+    </entry>
+    <entry>
+      <File>02010025.pcx (2)</File>
+      <File_Size>268,800</File_Size>
+      <Start_Sector>79,866</Start_Sector>
+      <End_Sector>80,390</End_Sector>
+    </entry>
+    <entry>
+      <File>02010025.pcx (3)</File>
+      <File_Size>269,064</File_Size>
+      <Start_Sector>80,391</Start_Sector>
+      <End_Sector>80,916</End_Sector>
+    </entry>
+    <entry>
+      <File>Fill</File>
+      <File_Size>5,120,000</File_Size>
+      <Start_Sector>80,917</Start_Sector>
+      <End_Sector>90,916</End_Sector>
+    </entry>
+    <entry>
+      <File>100_0183.gif (1)</File>
+      <File_Size>66,048</File_Size>
+      <Start_Sector>90,917</Start_Sector>
+      <End_Sector>91,045</End_Sector>
+    </entry>
+    <entry>
+      <File>100_0183.gif (2)</File>
+      <File_Size>66,900</File_Size>
+      <Start_Sector>91,046</Start_Sector>
+      <End_Sector>91,176</End_Sector>
+    </entry>
+    <entry>
+      <File>Fill</File>
+      <File_Size>5,120,000</File_Size>
+      <Start_Sector>91,177</Start_Sector>
+      <End_Sector>101,176</End_Sector>
+    </entry>
+    <!-- No layout do NIST este arquivo aparece como 000_021.png; o nome foi
+         igualado ao dos demais níveis (000_0021.png). -->
+    <entry>
+      <File>000_0021.png (1)</File>
+      <File_Size>4,321,792</File_Size>
+      <Start_Sector>101,177</Start_Sector>
+      <End_Sector>109,617</End_Sector>
+    </entry>
+    <entry>
+      <File>000_0021.png (2)</File>
+      <File_Size>8,644,847</File_Size>
+      <Start_Sector>109,618</Start_Sector>
+      <End_Sector>126,502</End_Sector>
+    </entry>
+  </entries>
+</ground_truth>

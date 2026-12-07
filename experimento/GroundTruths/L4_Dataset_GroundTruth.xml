@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ground_truth>
+  <image>
+    <filename>L4_Graphic.dd</filename>
+    <size>64769536</size>
+  </image>
+  <sector_size>512</sector_size>
+  <entries>
+    <entry>
+      <File>Fill</File>
+      <File_Size>5,120,000</File_Size>
+      <Start_Sector>0</Start_Sector>
+      <End_Sector>9,999</End_Sector>
+    </entry>
+    <entry>
+      <File>09260002.jpg (1)</File>
+      <File_Size>30,208</File_Size>
+      <Start_Sector>10,000</Start_Sector>
+      <End_Sector>10,058</End_Sector>
+    </entry>
+    <entry>
+      <File>02010026.jpg</File>
+      <File_Size>61,038</File_Size>
+      <Start_Sector>10,059</Start_Sector>
+      <End_Sector>10,178</End_Sector>
+    </entry>
+    <entry>
+      <File>09260002.jpg (2)</File>
+      <File_Size>30,508</File_Size>
+      <Start_Sector>10,179</Start_Sector>
+      <End_Sector>10,238</End_Sector>
+    </entry>
+    <entry>
+      <File>Fill</File>
+      <File_Size>5,120,000</File_Size>
+      <Start_Sector>10,239</Start_Sector>
+      <End_Sector>20,238</End_Sector>
+    </entry>
+    <entry>
+      <File>100_0304crop.bmp (1)</File>
+      <File_Size>1,703,936</File_Size>
+      <Start_Sector>20,239</Start_Sector>
+      <End_Sector>23,566</End_Sector>
+    </entry>
+    <entry>
+      <File>100_0018.tif</File>
+      <File_Size>14,969,328</File_Size>
+      <Start_Sector>23,567</Start_Sector>
+      <End_Sector>52,803</End_Sector>
+    </entry>
+    <entry>
+      <File>100_0304crop.bmp (2,3)</File>
+      <File_Size>3,407,970</File_Size>
+      <Start_Sector>52,804</Start_Sector>
+      <End_Sector>59,460</End_Sector>
+    </entry>
+    <entry>
+      <File>Fill</File>
+      <File_Size>5,120,000</File_Size>
+      <Start_Sector>59,461</Start_Sector>
+      <End_Sector>69,460</End_Sector>
+    </entry>
+    <entry>
+      <File>02010025.pcx(1)</File>
+      <File_Size>402,944</File_Size>
+      <Start_Sector>69,461</Start_Sector>
+      <End_Sector>70,247</End_Sector>
+    </entry>
+    <entry>
+      <File>100_0183.gif (1,2)</File>
+      <File_Size>88,064</File_Size>
+      <Start_Sector>70,248</Start_Sector>
+      <End_Sector>70,419</End_Sector>
+    </entry>
+    <entry>
+      <File>000_0021.png</File>
+      <File_Size>12,966,639</File_Size>
+      <Start_Sector>70,420</Start_Sector>
+      <End_Sector>95,745</End_Sector>
+    </entry>
+    <entry>
+      <File>100_0183.gif (3)</File>
+      <File_Size>44,884</File_Size>
+      <Start_Sector>95,746</Start_Sector>
+      <End_Sector>95,833</End_Sector>
+    </entry>
+    <entry>
+      <File>02010025.pcx (2)</File>
+      <File_Size>403,720</File_Size>
+      <Start_Sector>95,834</Start_Sector>
+      <End_Sector>96,622</End_Sector>
+    </entry>
+  </entries>
+</ground_truth>
